@@ -1,389 +1,429 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"> 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | HomeValue</title>
 
-    <title>Login | HomeValue</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
 
+    body {
+        min-height: 100vh;
+        font-family: 'DM Sans', sans-serif;
+        background: #080e1c;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 35px 18px;
+        color: #ffffff;
+    }
+
+    .login-container {
+        width: 100%;
+        max-width: 1200px;
+        min-height: 620px;
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        background: #101a2b;
+        border: 1px solid rgba(218, 184, 103, 0.3);
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+    }
+
+    /* LEFT PANEL */
+
+    .left-panel {
+        position: relative;
+        padding: 42px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background:
+            linear-gradient(
+                180deg,
+                rgba(5, 13, 29, 0.25),
+                rgba(5, 13, 29, 0.95)
+            ),
+            url("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85");
+
+        background-size: cover;
+        background-position: center;
+    }
+
+    .brand {
+        font-size: 27px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: -0.5px;
+    }
+
+    .brand span {
+        color: #e6c36f;
+    }
+
+    .brand-icon {
+        color: #e6c36f;
+        margin-right: 7px;
+    }
+
+    .left-content {
+        max-width: 430px;
+    }
+
+    .eyebrow {
+        color: #e6c36f;
+        text-transform: uppercase;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        margin-bottom: 20px;
+    }
+
+    .left-content h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(38px, 5vw, 58px);
+        line-height: 1.2;
+        margin-bottom: 20px;
+    }
+
+    .left-content h1 span {
+        color: #e6c36f;
+    }
+
+    .left-content p {
+        font-size: 15px;
+        line-height: 1.8;
+        color: #d0d6e0;
+        max-width: 380px;
+    }
+
+    .left-footer {
+        color: #d0d6e0;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+    }
+
+    /* RIGHT PANEL */
+
+    .right-panel {
+        padding: 55px 48px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: #101a2b;
+    }
+
+    .welcome {
+        color: #e6c36f;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        margin-bottom: 14px;
+    }
+
+    .right-panel h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 36px;
+        color: #ffffff;
+        margin-bottom: 12px;
+    }
+
+    .subtitle {
+        color: #aeb9ca;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 32px;
+    }
+
+    .form-group {
+        margin-bottom: 22px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #e2e6ed;
+        margin-bottom: 10px;
+    }
+
+    .input-box {
+        display: flex;
+        align-items: center;
+        border: 1px solid #344158;
+        border-radius: 10px;
+        background: #17243a;
+        transition: 0.3s;
+    }
+
+    .input-box:focus-within {
+        border-color: #e6c36f;
+        box-shadow: 0 0 0 3px rgba(230, 195, 111, 0.12);
+    }
+
+    .input-icon {
+        padding-left: 15px;
+        font-size: 17px;
+    }
+
+    .input-box input {
+        width: 100%;
+        padding: 16px 13px;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 14px;
+        color: #ffffff;
+    }
+
+    .input-box input::placeholder {
+        color: #8793a7;
+    }
+
+    .login-button {
+        width: 100%;
+        padding: 16px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #e6c36f, #cba34c);
+        color: #101a2b;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 8px;
+        transition: 0.3s;
+    }
+
+    .login-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(230, 195, 111, 0.2);
+    }
+
+    /* DJANGO MESSAGES */
+
+    .messages {
+        list-style: none;
+        margin-bottom: 20px;
+    }
+
+    .messages li {
+        padding: 12px 14px;
+        border-radius: 8px;
+        background: rgba(180, 35, 24, 0.15);
+        border: 1px solid rgba(255, 100, 100, 0.3);
+        color: #ffaaaa;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    /* REGISTER SECTION */
+
+    .signup-section {
+        margin-top: 32px;
+        padding-top: 25px;
+        border-top: 1px solid #2b374b;
+        text-align: center;
+    }
+
+    .signup-section p {
+        font-size: 13px;
+        color: #aeb9ca;
+        margin-bottom: 16px;
+    }
+
+    .signup-button {
+        display: inline-block;
+        text-decoration: none;
+        border: 1px solid #e6c36f;
+        color: #e6c36f;
+        padding: 12px 32px;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 700;
+        transition: 0.3s;
+    }
+
+    .signup-button:hover {
+        background: #e6c36f;
+        color: #101a2b;
+    }
+
+    .back-home {
+        text-align: center;
+        margin-top: 23px;
+    }
+
+    .back-home a {
+        color: #aeb9ca;
+        font-size: 13px;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+    .back-home a:hover {
+        color: #e6c36f;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 750px) {
         body {
-            font-family: Arial, sans-serif;
-            min-height: 100vh;
-            background: #edf2f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 30px 15px;
+            padding: 18px;
         }
 
         .login-container {
-            width: 100%;
-            max-width: 1000px;
-            min-height: 570px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            background: white;
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 20px 60px rgba(25, 50, 90, 0.14);
+            grid-template-columns: 1fr;
+            max-width: 480px;
         }
-
-        /* Left side */
 
         .left-panel {
-            position: relative;
-            background:
-                linear-gradient(
-                    180deg,
-                    rgba(8, 30, 65, 0.05),
-                    rgba(8, 30, 65, 0.92)
-                ),
-                url("https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=85");
-
-            background-size: cover;
-            background-position: center;
-            color: white;
-            padding: 40px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
+            min-height: 290px;
+            padding: 28px;
         }
 
-        .brand {
-            font-size: 24px;
-            font-weight: bold;
-            letter-spacing: 0.5px;
-        }
-
-        .brand span {
-            color: #8de0cb;
+        .left-content {
+            margin-top: 45px;
         }
 
         .left-content h1 {
             font-size: 38px;
-            line-height: 1.25;
-            margin-bottom: 18px;
         }
-
-        .left-content p {
-            font-size: 15px;
-            line-height: 1.8;
-            color: #e3eaf4;
-            max-width: 350px;
-        }
-
-        .left-footer {
-            font-size: 12px;
-            color: #d9e4f2;
-        }
-
-        /* Right side */
 
         .right-panel {
-            padding: 55px 45px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .welcome {
-            color: #0f9f86;
-            font-size: 13px;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 12px;
+            padding: 38px 27px;
         }
 
         .right-panel h2 {
-            font-size: 32px;
-            color: #172b4d;
-            margin-bottom: 12px;
+            font-size: 30px;
         }
+    }
 
-        .subtitle {
-            font-size: 14px;
-            color: #7b879a;
-            line-height: 1.7;
-            margin-bottom: 30px;
-        }
+</style>
 
-        .form-group {
-            margin-bottom: 20px;
-        }
 
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: bold;
-            color: #34445d;
-            margin-bottom: 9px;
-        }
-
-        .input-box {
-            display: flex;
-            align-items: center;
-            border: 1px solid #dce3ed;
-            border-radius: 9px;
-            background: #f8fafc;
-            transition: 0.25s;
-        }
-
-        .input-box:focus-within {
-            border-color: #0f9f86;
-            background: white;
-            box-shadow: 0 0 0 3px rgba(15, 159, 134, 0.1);
-        }
-
-        .input-icon {
-            padding-left: 14px;
-            font-size: 17px;
-        }
-
-        .input-box input {
-            width: 100%;
-            padding: 15px 12px;
-            border: none;
-            outline: none;
-            background: transparent;
-            font-size: 14px;
-            color: #172b4d;
-        }
-
-        .input-box input::placeholder {
-            color: #a0aabb;
-        }
-
-        .login-button {
-            width: 100%;
-            padding: 15px;
-            border: none;
-            border-radius: 9px;
-            background: #123d63;
-            color: white;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 5px;
-            transition: 0.3s;
-        }
-
-        .login-button:hover {
-            background: #0f9f86;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 18px rgba(15, 159, 134, 0.2);
-        }
-
-        .messages {
-            list-style: none;
-            margin-bottom: 20px;
-        }
-
-        .messages li {
-            padding: 12px;
-            border-radius: 8px;
-            background: #fff0f0;
-            color: #b42318;
-            font-size: 13px;
-            margin-bottom: 8px;
-        }
-
-        .signup-section {
-            margin-top: 30px;
-            padding-top: 24px;
-            border-top: 1px solid #e8edf4;
-            text-align: center;
-        }
-
-        .signup-section p {
-            font-size: 13px;
-            color: #7b879a;
-            margin-bottom: 15px;
-        }
-
-        .signup-button {
-            display: inline-block;
-            text-decoration: none;
-            border: 1px solid #0f9f86;
-            color: #0f8d79;
-            padding: 11px 30px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: bold;
-            transition: 0.3s;
-        }
-
-        .signup-button:hover {
-            background: #0f9f86;
-            color: white;
-        }
-
-        .back-home {
-            text-align: center;
-            margin-top: 22px;
-        }
-
-        .back-home a {
-            color: #64748b;
-            font-size: 13px;
-            text-decoration: none;
-        }
-
-        .back-home a:hover {
-            color: #0f9f86;
-        }
-
-        @media (max-width: 700px) {
-            body {
-                padding: 15px;
-            }
-
-            .login-container {
-                grid-template-columns: 1fr;
-                max-width: 440px;
-            }
-
-            .left-panel {
-                min-height: 240px;
-                padding: 25px;
-            }
-
-            .left-content {
-                margin-top: 45px;
-            }
-
-            .left-content h1 {
-                font-size: 27px;
-            }
-
-            .left-footer {
-                margin-top: 25px;
-            }
-
-            .right-panel {
-                padding: 35px 25px;
-            }
-
-            .right-panel h2 {
-                font-size: 28px;
-            }
-        }
-    </style>
 </head>
 
 <body>
 
 <div class="login-container">
 
-    <!-- Left image panel -->
 
-    <div class="left-panel">
+<!-- LEFT IMAGE PANEL -->
 
-        <div class="brand">
-            Home<span>Value.</span>
-        </div>
+<div class="left-panel">
 
-        <div class="left-content">
-            <h1>Your dream home<br>starts here.</h1>
-
-            <p>
-                Sign in to estimate house prices, explore property values
-                and access your saved predictions.
-            </p>
-        </div>
-
-        <div class="left-footer">
-            Smart Property Insights · House Price Prediction
-        </div>
-
+    <div class="brand">
+        <span class="brand-icon">⌂</span>House<span>Value</span>
     </div>
 
-    <!-- Right login panel -->
+    <div class="left-content">
+        <div class="eyebrow">Luxury Property Estimation</div>
 
-    <div class="right-panel">
+        <h1>
+            Your Dream Home
+            <span>Starts Here.</span>
+        </h1>
 
-        <div class="welcome">Welcome back</div>
-
-        <h2>Login to your account</h2>
-
-        <p class="subtitle">
-            Enter your account details to continue.
+        <p>
+            Discover your property's true value with the power
+            of Artificial Intelligence and Machine Learning.
         </p>
-
-        {% if messages %}
-            <ul class="messages">
-                {% for message in messages %}
-                    <li>{{ message }}</li>
-                {% endfor %}
-            </ul>
-        {% endif %}
-
-        <form method="POST">
-            {% csrf_token %}
-
-            <div class="form-group">
-                <label for="username">Username</label>
-
-                <div class="input-box">
-                    <span class="input-icon">👤</span>
-
-                    <input
-                        type="text"
-                        id="username"
-                        name="username"
-                        placeholder="Enter your username"
-                        autocomplete="username"
-                        required
-                    >
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label for="password">Password</label>
-
-                <div class="input-box">
-                    <span class="input-icon">🔒</span>
-
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Enter your password"
-                        autocomplete="current-password"
-                        required
-                    >
-                </div>
-            </div>
-
-            <button type="submit" class="login-button">
-                Login to Dashboard →
-            </button>
-
-        </form>
-
-        <div class="signup-section">
-            <p>Don't have an account yet?</p>
-
-            <a href="{% url 'register' %}" class="signup-button">
-                Create Account
-            </a>
-        </div>
-
-        <div class="back-home">
-            <a href="{% url 'home' %}">← Back to Home</a>
-        </div>
-
     </div>
+
+    <div class="left-footer">
+        © 2026 HomeValue. Smart Property Decisions.
+    </div>
+
+</div>
+
+<!-- RIGHT LOGIN PANEL -->
+
+<div class="right-panel">
+
+    <div class="welcome">Welcome Back</div>
+
+    <h2>Login to your account</h2>
+
+    <p class="subtitle">
+        Enter your account details to continue to your dashboard.
+    </p>
+
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="username">Username</label>
+
+            <div class="input-box">
+                <span class="input-icon">👤</span>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+
+            <div class="input-box">
+                <span class="input-icon">🔒</span>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+        </div>
+
+        <button type="submit" class="login-button">
+            Login →
+        </button>
+
+    </form>
+
+    <div class="signup-section">
+        <p>Don't have an account yet?</p>
+
+        <a href="{% url 'register' %}" class="signup-button">
+            Create Account
+        </a>
+    </div>
+
+    <div class="back-home">
+        <a href="{% url 'landing' %}">← Back to Home</a>
+    </div>
+
+</div>
+
 
 </div>
 
 </body>
 </html>
-

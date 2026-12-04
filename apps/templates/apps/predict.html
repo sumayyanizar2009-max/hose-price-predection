@@ -3,398 +3,471 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>House Price Prediction</title>
+    <title>Predict House Price | HomeValue</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: Arial, sans-serif;
         }
 
         body {
+            font-family: 'DM Sans', sans-serif;
+            background: #080e1c;
+            color: #ffffff;
             min-height: 100vh;
-            background:
-                linear-gradient(rgba(5,25,55,.45), rgba(5,25,55,.45)),
-                url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c")
-                center/cover fixed no-repeat;
         }
 
-        .navbar {
-            background: #082b50;
-            color: white;
-            padding: 20px 5%;
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #090f1d;
+            border-right: 1px solid #293449;
+            padding: 28px 18px;
+        }
+
+        .brand {
+            font-size: 27px;
+            font-weight: 700;
+            color: #e6c36f;
+            margin: 0 8px 65px;
+        }
+
+        .brand span {
+            color: #ffffff;
+        }
+
+        .nav-links {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .logo {
-            font-size: 22px;
-            font-weight: bold;
+            flex-direction: column;
+            gap: 12px;
         }
 
         .nav-links a {
-            color: white;
+            display: block;
             text-decoration: none;
-            margin-left: 22px;
-            font-weight: bold;
+            color: #b8c2d3;
+            padding: 15px 17px;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: 0.3s;
         }
 
-        .nav-links a:hover {
-            color: #40b5ff;
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: #253044;
+            color: #e6c36f;
         }
 
-        .container {
-            width: 90%;
-            max-width: 950px;
-            margin: 45px auto;
-            padding: 35px;
-            background: rgba(255,255,255,.95);
-            border-radius: 20px;
-            box-shadow: 0 8px 30px rgba(0,0,0,.25);
+        .main-content {
+            margin-left: 260px;
+            padding: 35px 45px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .welcome {
+            background: #17243a;
+            border: 1px solid #344158;
+            padding: 13px 22px;
+            border-radius: 30px;
+            color: #e6c36f;
+        }
+
+        .page-heading {
+            margin-bottom: 30px;
+        }
+
+        .eyebrow {
+            color: #e6c36f;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
         }
 
         h1 {
-            text-align: center;
-            color: #103c65;
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+
+        .page-heading p {
+            color: #aeb9ca;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .prediction-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(250px, 0.8fr);
+            gap: 25px;
+            align-items: start;
+        }
+
+        .form-card,
+        .info-card,
+        .result-card {
+            background: #111c2e;
+            border: 1px solid #2d3a50;
+            border-radius: 17px;
+            padding: 30px;
+        }
+
+        .form-card h2,
+        .info-card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 23px;
             margin-bottom: 10px;
         }
 
-        .subtitle {
-            text-align: center;
-            color: #666;
-            margin-bottom: 30px;
+        .card-description {
+            color: #aeb9ca;
+            font-size: 13px;
+            margin-bottom: 28px;
+            line-height: 1.6;
         }
 
         .form-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 20px;
+            gap: 22px;
         }
 
         .form-group {
-            display: flex;
-            flex-direction: column;
+            margin-bottom: 5px;
         }
 
         label {
-            color: #173c60;
-            font-weight: bold;
-            margin-bottom: 8px;
+            display: block;
+            color: #dce2ec;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 10px;
         }
 
-        input, select {
+        input {
             width: 100%;
-            padding: 13px;
-            border: 1px solid #ccd6e0;
-            border-radius: 8px;
-            font-size: 15px;
-            outline: none;
-        }
-
-        input:focus, select:focus {
-            border-color: #0875e1;
-        }
-
-        .full {
-            grid-column: 1 / -1;
-        }
-
-        .file-box {
-            border: 2px dashed #8aafd6;
-            padding: 22px;
-            border-radius: 10px;
-            background: #f5f9ff;
-        }
-
-        .file-box input {
-            border: none;
-            padding: 8px 0;
-        }
-
-        #preview {
-            max-width: 100%;
-            max-height: 250px;
-            margin-top: 15px;
-            border-radius: 10px;
-            display: none;
-        }
-
-        #fileName {
-            margin-top: 10px;
-            color: #174a78;
-        }
-
-        .remove-btn {
-            display: none;
-            margin-top: 10px;
-            background: #e53935;
-            color: white;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        .predict-btn {
-            width: 100%;
-            margin-top: 25px;
             padding: 15px;
-            background: #075be5;
-            color: white;
+            border: 1px solid #344158;
+            border-radius: 9px;
+            background: #17243a;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #e6c36f;
+            box-shadow: 0 0 0 3px rgba(230, 195, 111, 0.1);
+        }
+
+        input::placeholder {
+            color: #8290a5;
+        }
+
+        .predict-button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 28px;
             border: none;
-            border-radius: 25px;
-            font-size: 17px;
-            font-weight: bold;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #e6c36f, #cba34c);
+            color: #101a2b;
+            font-size: 15px;
+            font-weight: 700;
             cursor: pointer;
+            transition: 0.3s;
         }
 
-        .predict-btn:hover {
-            background: #0645ad;
+        .predict-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(230, 195, 111, 0.18);
         }
 
-        .result {
+        .info-card {
+            padding: 27px;
+        }
+
+        .info-item {
+            padding: 18px 0;
+            border-bottom: 1px solid #2b374b;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-item strong {
+            display: block;
+            color: #e6c36f;
+            font-size: 14px;
+            margin-bottom: 7px;
+        }
+
+        .info-item p {
+            color: #aeb9ca;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .result-card {
             margin-top: 25px;
-            padding: 22px;
-            text-align: center;
-            background: #e8f7ee;
-            border: 1px solid #a5d8b5;
-            border-radius: 12px;
-            color: #087c45;
+            border-color: rgba(230, 195, 111, 0.5);
+        }
+
+        .result-card h2 {
+            color: #e6c36f;
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .result-price {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: #ffffff;
         }
 
         .messages {
-            margin-bottom: 18px;
-            text-align: center;
-            color: #b3261e;
+            list-style: none;
+            margin-bottom: 20px;
         }
 
-        @media(max-width: 650px) {
+        .messages li {
+            padding: 13px 15px;
+            margin-bottom: 8px;
+            border-radius: 9px;
+            background: rgba(180, 35, 24, 0.15);
+            border: 1px solid rgba(255, 100, 100, 0.3);
+            color: #ffaaaa;
+            font-size: 13px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 210px;
+            }
+
+            .main-content {
+                margin-left: 210px;
+                padding: 25px;
+            }
+
+            .prediction-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 18px;
+            }
+
+            .brand {
+                margin: 0 8px 18px;
+            }
+
+            .nav-links {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .nav-links a {
+                padding: 10px;
+                font-size: 13px;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 22px 16px;
+            }
+
             .form-grid {
                 grid-template-columns: 1fr;
             }
 
-            .full {
-                grid-column: auto;
+            h1 {
+                font-size: 30px;
             }
 
-            .container {
-                padding: 22px 16px;
-            }
-
-            .nav-links a {
-                margin-left: 10px;
+            .form-card,
+            .info-card {
+                padding: 22px;
             }
         }
-            .upload-icon {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 24px;
-    background: #075be5;
-    color: white;
-    border-radius: 10px;
-    cursor: pointer;
-    font-weight: bold;
-    transition: 0.3s;
-}
-
-.upload-icon:hover {
-    background: #0645ad;
-    transform: translateY(-2px);
-}
     </style>
 </head>
 
 <body>
 
-<nav class="navbar">
-    <div class="logo">⌂ House Price Prediction</div>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">⌂ House<span>Value</span></div>
 
-    <div class="nav-links">
-        <a href="{% url 'history' %}">History</a>
-        <a href="{% url 'logout' %}">Logout</a>
-    </div>
-</nav>
+        <nav class="nav-links">
+            <a href="{% url 'home' %}">⌂ &nbsp; Home</a>
+            <a href="{% url 'predict' %}" class="active">⌕ &nbsp; Predict</a>
+            <a href="{% url 'history' %}">◷ &nbsp; History</a>
+            <a href="{% url 'logout' %}">↪ &nbsp; Logout</a>
+        </nav>
+    </aside>
 
-<div class="container">
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
 
-    <h1>House Price Prediction</h1>
-    <p class="subtitle">Enter your house details to estimate its price.</p>
-
-    {% if messages %}
-        <div class="messages">
-            {% for message in messages %}
-                <p>{{ message }}</p>
-            {% endfor %}
-        </div>
-    {% endif %}
-
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-
-        <div class="form-grid">
-
-            <div class="form-group">
-                <label>Area (sq.ft)</label>
-                <input type="number" name="area" min="1"
-                       step="any" placeholder="Enter area" required>
+        <div class="topbar">
+            <div class="welcome">
+                Welcome, {{ request.user.username }} &nbsp;⌄
             </div>
-
-            <div class="form-group">
-                <label>Location</label>
-                <input type="text" name="location"
-                       placeholder="Enter location" required>
-            </div>
-
-            <div class="form-group">
-                <label>Bedrooms</label>
-                <select name="bedrooms" required>
-                    <option value="">Select bedrooms</option>
-                    <option value="1">1 Bedroom</option>
-                    <option value="2">2 Bedrooms</option>
-                    <option value="3">3 Bedrooms</option>
-                    <option value="4">4 Bedrooms</option>
-                    <option value="5">5 Bedrooms</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>Bathrooms</label>
-                <select name="bathrooms" required>
-                    <option value="">Select bathrooms</option>
-                    <option value="1">1 Bathroom</option>
-                    <option value="2">2 Bathrooms</option>
-                    <option value="3">3 Bathrooms</option>
-                    <option value="4">4 Bathrooms</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>Kitchen</label>
-                <select name="kitchen" required>
-                    <option value="1">1 Kitchen</option>
-                    <option value="2">2 Kitchens</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>Floors</label>
-                <select name="floors" required>
-                    <option value="1">1 Floor</option>
-                    <option value="2">2 Floors</option>
-                    <option value="3">3 Floors</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>Parking</label>
-                <select name="parking" required>
-                    <option value="0">No Parking</option>
-                    <option value="1">1 Parking Space</option>
-                    <option value="2">2 Parking Spaces</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>House Type</label>
-                <select name="house_type">
-                    <option value="">Select house type</option>
-                    <option value="Villa">Villa</option>
-                    <option value="Apartment">Apartment</option>
-                    <option value="Independent House">Independent House</option>
-                </select>
-            </div>
-
-            <div class="form-group full">
-                <label>Furnishing</label>
-                <select name="furnishing">
-                    <option value="">Select furnishing</option>
-                    <option value="Furnished">Furnished</option>
-                    <option value="Semi-Furnished">Semi-Furnished</option>
-                    <option value="Unfurnished">Unfurnished</option>
-                </select>
-            </div>
-
-            <div class="form-group full">
-
-    <div class="file-box">
-    <label for="housePlan" class="upload-icon">
-    📤
-    <span>Upload House Photo</span>
-</label>
-        <input type="file"
-               name="house_plan"
-               id="housePlan"
-               accept=".jpg,.jpeg,.png"
-               hidden>
-
-        <img id="preview" alt="House photo preview">
-
-        <button type="button"
-                id="removeBtn"
-                class="remove-btn"
-                onclick="removeFile()">
-            Remove Image
-        </button>
-    </div>
-</div>
-          
         </div>
 
-        <button type="submit" class="predict-btn">
-            Predict House Price
-        </button>
-    </form>
+        <section class="page-heading">
+            <div class="eyebrow">Luxury Property Estimation</div>
+            <h1>Predict Your House Price</h1>
+            <p>
+                Enter your property details and discover its estimated
+                market value using Machine Learning.
+            </p>
+        </section>
 
-    {% if predicted_price %}
-    <div class="result">
-        <h2>Prediction Result</h2>
-        <h1>₹ {{ predicted_price|floatformat:2 }}</h1>
-    </div>
-    {% endif %}
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
 
-</div>
+        <div class="prediction-layout">
 
-<script>
-    const fileInput = document.getElementById("housePlan");
-    const preview = document.getElementById("preview");
-    const fileName = document.getElementById("fileName");
-    const removeBtn = document.getElementById("removeBtn");
+            <!-- PREDICTION FORM -->
+            <section class="form-card">
 
-    fileInput.addEventListener("change", function () {
-        const file = this.files[0];
+                <h2>Property Details</h2>
+                <p class="card-description">
+                    Fill in the details below to calculate your estimated house price.
+                </p>
 
-        preview.style.display = "none";
-        preview.src = "";
-        removeBtn.style.display = "none";
+                <form method="POST">
+                    {% csrf_token %}
 
-        if (!file) {
-            fileName.textContent = "Choose your house plan (optional)";
-            return;
-        }
+                    <div class="form-grid">
 
-        fileName.textContent = file.name;
-        removeBtn.style.display = "inline-block";
+                        <div class="form-group">
+                            <label for="area">Area (sq. ft.)</label>
+                            <input
+                                type="number"
+                                id="area"
+                                name="area"
+                                placeholder="Example: 1200"
+                                min="1"
+                                required
+                            >
+                        </div>
 
-        if (file.type.startsWith("image/")) {
-            preview.src = URL.createObjectURL(file);
-            preview.style.display = "block";
-        }
-    });
+                        <div class="form-group">
+                            <label for="bedrooms">Number of Bedrooms</label>
+                            <input
+                                type="number"
+                                id="bedrooms"
+                                name="bedrooms"
+                                placeholder="Example: 3"
+                                min="1"
+                                required
+                            >
+                        </div>
 
-    function removeFile() {
-        fileInput.value = "";
-        preview.src = "";
-        preview.style.display = "none";
-        fileName.textContent = "Choose your house plan (optional)";
-        removeBtn.style.display = "none";
-    }
-</script>
+                        <div class="form-group">
+                            <label for="bathrooms">Number of Bathrooms</label>
+                            <input
+                                type="number"
+                                id="bathrooms"
+                                name="bathrooms"
+                                placeholder="Example: 2"
+                                min="1"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <input
+                                type="text"
+                                id="location"
+                                name="location"
+                                placeholder="Enter property location"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="predict-button">
+                        ✦ &nbsp; Predict House Price →
+                    </button>
+
+                </form>
+            </section>
+
+            <!-- INFORMATION PANEL -->
+            <aside class="info-card">
+
+                <h2>How It Works</h2>
+                <p class="card-description">
+                    Our prediction system uses Machine Learning to estimate property prices.
+                </p>
+
+                <div class="info-item">
+                    <strong>01. Enter Details</strong>
+                    <p>Provide the area, bedrooms, bathrooms and location.</p>
+                </div>
+
+                <div class="info-item">
+                    <strong>02. AI Analysis</strong>
+                    <p>The trained Machine Learning model analyses your property details.</p>
+                </div>
+
+                <div class="info-item">
+                    <strong>03. Get Estimate</strong>
+                    <p>View your estimated house price and save the prediction in your history.</p>
+                </div>
+
+            </aside>
+
+        </div>
+
+        <!-- PREDICTION RESULT -->
+        {% if predicted_price %}
+            <section class="result-card">
+                <h2>✦ Estimated House Price</h2>
+                <div class="result-price">
+                    ₹ {{ predicted_price|floatformat:2 }}
+                </div>
+                <p class="card-description" style="margin: 10px 0 0;">
+                    This is an estimated value based on the details provided.
+                </p>
+            </section>
+        {% endif %}
+
+    </main>
 
 </body>
 </html>

@@ -17,10 +17,16 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from apps import views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+     # Landing page - first route
+    path("", views.landing_view, name="landing"),
+
+    # Other app pages
     path("", include("apps.urls")),
+    
 ]
 
 if settings.DEBUG:

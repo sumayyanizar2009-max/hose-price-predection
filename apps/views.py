@@ -13,8 +13,27 @@ from .models import HousePrediction, Feedback
 MODEL_PATH = Path(__file__).resolve().parent.parent / "house_price_model.pkl"
 
 
+def landing_view(request):
+    return render(request, "apps/landing.html")
+
+
+@login_required
 def home_view(request):
-    return render(request, "apps/home.html")
+    user_predictions = HousePrediction.objects.filter(user=request.user)
+
+    total_predictions = user_predictions.count()
+
+    latest_prediction = user_predictions.order_by("-created_at").first()
+
+    recent_predictions = user_predictions.order_by("-created_at")[:3]
+
+    context = {
+        "total_predictions": total_predictions,
+        "latest_prediction": latest_prediction,
+        "recent_predictions": recent_predictions,
+    }
+
+    return render(request, "apps/home.html", context)
 
 
 def register_view(request):
@@ -44,7 +63,7 @@ def register_view(request):
             )
             login(request, user)
             messages.success(request, "Registration successful!")
-            return redirect("predict")
+            return redirect("home")
 
     return render(request, "apps/register.html")
 
@@ -62,7 +81,7 @@ def login_view(request):
 
         if user is not None:
             login(request, user)
-            return redirect("predict")
+            return redirect("home")
 
         messages.error(request, "Invalid username or password.")
 
