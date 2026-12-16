@@ -23,68 +23,66 @@
             color: #fff;
         }
 
-       /* Dashboard-style Sidebar */
-.sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 265px;
-    height: 100vh;
-    background: #080f1c;
-    padding: 26px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    z-index: 1000;
-    border-right: 1px solid #263449;
-}
+        /* SIDEBAR */
+        .sidebar {
+            width: 265px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #080e1b;
+            border-right: 1px solid rgba(255,255,255,0.12);
+            padding: 25px 18px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
 
-.sidebar-brand {
-    color: white;
-    font-size: 26px;
-    font-weight: bold;
-    padding: 12px 5px;
-    margin-bottom: 48px;
-}
+        .sidebar-brand {
+            font-size: 25px;
+            font-weight: bold;
+            color: #e5c15b;
+            margin-bottom: 60px;
+            padding-left: 5px;
+        }
 
-.sidebar-brand span {
-    color: #e5c15b;
-}
+        .sidebar-brand span {
+            color: white;
+        }
 
         .sidebar-link {
             display: block;
-            width: 100%;
-            color: #cbd5e1;
             text-decoration: none;
-            padding: 16px 15px;
+            color: #cbd5e1;
+            padding: 17px 16px;
+            margin-bottom: 12px;
             border-radius: 10px;
             font-size: 16px;
             transition: 0.3s;
-}
+        }
 
-        .sidebar-link:hover,
-         .sidebar-link.active {
-            background: #263142;
+        .sidebar-link:hover {
+            background: #202b3b;
             color: #e5c15b;
-}
+        }
 
-        .logout-link {
-            margin-top: auto;
-}
+        .sidebar-link.active {
+            background: #252e3d;
+            color: #e5c15b;
+        }
 
-/* Main content position */
-        .main-content {
-            margin-left: 265px;
-            padding: 45px 35px;
-            min-height: 100vh;
-}
+        .sidebar-link .icon {
+            display: inline-block;
+            width: 25px;
+        }
+
         .logout-link {
             margin-top: auto;
         }
 
-        /* Main content */
+        /* MAIN CONTENT */
         .main-content {
-            margin-left: 250px;
+            margin-left: 265px;
             padding: 45px 35px;
             min-height: 100vh;
         }
@@ -122,7 +120,7 @@
             margin-bottom: 20px;
         }
 
-        /* Table */
+        /* TABLE */
         .table-wrapper {
             overflow-x: auto;
         }
@@ -156,7 +154,7 @@
             font-weight: bold;
         }
 
-        /* Delete buttons */
+        /* DELETE BUTTONS */
         .delete-btn {
             background: #a83232;
             color: white;
@@ -187,7 +185,7 @@
             color: #101827;
         }
 
-        /* Empty history */
+        /* EMPTY HISTORY */
         .empty {
             text-align: center;
             padding: 80px 15px;
@@ -222,6 +220,7 @@
             background: #f2d77e;
         }
 
+        /* RESPONSIVE */
         @media(max-width: 800px) {
             .sidebar {
                 width: 190px;
@@ -272,32 +271,35 @@
 
 <body>
 
-    <!-- Sidebar -->
+    <!-- SIDEBAR -->
     <aside class="sidebar">
 
         <div class="sidebar-brand">
-            🏠 House<span>Value</span>
+            ♧ House<span>Value</span>
         </div>
 
-        <a href="{% url 'home' %}" class="sidebar-link">
-            🏠 Dashboard
-        </a>
+        <nav>
+            <a href="{% url 'home' %}" class="sidebar-link">
+                <span class="icon">⌂</span> Home
+            </a>
 
-        <a href="{% url 'predict' %}" class="sidebar-link">
-            📊 Predict House Price
-        </a>
+            <a href="{% url 'predict' %}" class="sidebar-link">
+                <span class="icon">⌕</span> Predict
+            </a>
 
-        <a href="{% url 'history' %}" class="sidebar-link active">
-            📋 Prediction History
-        </a>
+            <a href="{% url 'history' %}" class="sidebar-link active">
+                <span class="icon">◷</span> History
+            </a>
+        </nav>
 
         <a href="{% url 'logout' %}" class="sidebar-link logout-link">
-            🚪 Logout
+            <span class="icon">↪</span> Logout
         </a>
 
     </aside>
 
-    <!-- Main Content -->
+
+    <!-- MAIN CONTENT -->
     <main class="main-content">
 
         <div class="history-container">

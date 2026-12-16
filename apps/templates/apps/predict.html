@@ -179,6 +179,27 @@
             color: #8290a5;
         }
 
+        select {
+           width: 100%;
+           padding: 15px;
+           border: 1px solid #344158;
+           border-radius: 9px;
+           background: #17243a;
+           color: #ffffff;
+           font-size: 14px;
+           outline: none;
+}
+
+        select:focus {
+            border-color: #e6c36f;
+            box-shadow: 0 0 0 3px rgba(230, 195, 111, 0.1);
+}
+
+        select option {
+            background: #17243a;
+            color: #ffffff;
+}
+
         .predict-button {
             width: 100%;
             padding: 16px;
@@ -313,6 +334,52 @@
                 padding: 22px;
             }
         }
+
+            .profile-dropdown {
+                position: relative;
+                display: inline-block;
+}
+
+            .welcome {
+                background: #17243a;
+                color: #e6c36f;
+                border: 1px solid #344158;
+                padding: 15px 22px;
+                border-radius: 30px;
+                cursor: pointer;
+                font-size: 15px;
+}
+
+            .profile-menu {
+                display: none;
+                position: absolute;
+                right: 0;
+                top: 55px;
+                min-width: 200px;
+                background: #17243a;
+                border: 1px solid #344158;
+                border-radius: 12px;
+                overflow: hidden;
+                z-index: 1000;
+                box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+            .profile-menu.show {
+                display: block;
+}
+
+            .profile-menu a {
+                display: block;
+                padding: 13px 16px;
+                color: #ffffff;
+                text-decoration: none;
+                font-size: 14px;
+}
+
+            .profile-menu a:hover {
+                background: #263750;
+                color: #e6c36f;
+}
     </style>
 </head>
 
@@ -334,18 +401,29 @@
     <main class="main-content">
 
         <div class="topbar">
-            <div class="welcome">
-                Welcome, {{ request.user.username }} &nbsp;⌄
-            </div>
+    <div class="profile-dropdown">
+        <button type="button" class="welcome" onclick="toggleProfileMenu()">
+            Welcome, {{ request.user.username }} &nbsp;⌄
+        </button>
+
+        <div class="profile-menu" id="profileMenu">
+            <a href="{% url 'profile' %}">👤 My Profile</a>
+            <a href="{% url 'settings' %}">⚙️ Settings</a>
+            <a href="{% url 'logout' %}">🚪 Logout</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleProfileMenu() {
+    document.getElementById("profileMenu").classList.toggle("show");
+}
+</script>
         </div>
 
         <section class="page-heading">
             <div class="eyebrow">Luxury Property Estimation</div>
             <h1>Predict Your House Price</h1>
-            <p>
-                Enter your property details and discover its estimated
-                market value using Machine Learning.
-            </p>
         </section>
 
         {% if messages %}
@@ -366,65 +444,169 @@
                     Fill in the details below to calculate your estimated house price.
                 </p>
 
-                <form method="POST">
-                    {% csrf_token %}
+            <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
 
-                    <div class="form-grid">
+    <div class="form-grid">
 
-                        <div class="form-group">
-                            <label for="area">Area (sq. ft.)</label>
-                            <input
-                                type="number"
-                                id="area"
-                                name="area"
-                                placeholder="Example: 1200"
-                                min="1"
-                                required
-                            >
-                        </div>
+        <!-- 1. Area -->
+        <div class="form-group">
+            <label>Area (sq. ft.)</label>
+            <input type="number" name="area"
+                   min="401" max="5996" required
+                   placeholder="Example: 1200">
+        </div>
 
-                        <div class="form-group">
-                            <label for="bedrooms">Number of Bedrooms</label>
-                            <input
-                                type="number"
-                                id="bedrooms"
-                                name="bedrooms"
-                                placeholder="Example: 3"
-                                min="1"
-                                required
-                            >
-                        </div>
+        <!-- 2. Bedrooms -->
+        <div class="form-group">
+            <label>Bedrooms</label>
+            <input type="number" name="bedrooms"
+                   min="1" max="5" required
+                   placeholder="Example: 3">
+        </div>
 
-                        <div class="form-group">
-                            <label for="bathrooms">Number of Bathrooms</label>
-                            <input
-                                type="number"
-                                id="bathrooms"
-                                name="bathrooms"
-                                placeholder="Example: 2"
-                                min="1"
-                                required
-                            >
-                        </div>
+        <!-- 3. Bathrooms -->
+        <div class="form-group">
+            <label>Bathrooms</label>
+            <input type="number" name="bathrooms"
+                   min="1" max="3" required
+                   placeholder="Example: 2">
+        </div>
 
-                        <div class="form-group">
-                            <label for="location">Location</label>
-                            <input
-                                type="text"
-                                id="location"
-                                name="location"
-                                placeholder="Enter property location"
-                                required
-                            >
-                        </div>
+        <!-- 4. Stories -->
+        <div class="form-group">
+            <label>Stories</label>
+            <input type="number" name="stories"
+                   min="1" max="3" required
+                   placeholder="Example: 2">
+        </div>
 
-                    </div>
+        <!-- 5. Parking -->
+        <div class="form-group">
+            <label>Parking</label>
+            <input type="number" name="parking"
+                   min="0" max="2" required
+                   placeholder="0 - 2">
+        </div>
 
-                    <button type="submit" class="predict-button">
-                        ✦ &nbsp; Predict House Price →
-                    </button>
+        <!-- 6. Age -->
+        <div class="form-group">
+            <label>House Age (Years)</label>
+            <input type="number" name="age"
+                   min="0" max="49" required
+                   placeholder="Example: 10">
+        </div>
 
-                </form>
+        <!-- 7. City -->
+        <div class="form-group">
+            <label>City</label>
+            <select name="city" required>
+                <option value="">Select City</option>
+                <option>Bangalore</option>
+                <option>Chennai</option>
+                <option>Delhi</option>
+                <option>Hyderabad</option>
+                <option>Kolkata</option>
+                <option>Mumbai</option>
+                <option>Pune</option>
+            </select>
+        </div>
+
+        <!-- 8. Furnishing -->
+        <div class="form-group">
+            <label>Furnishing</label>
+            <select name="furnishing" required>
+                <option value="">Select Furnishing</option>
+                <option>Furnished</option>
+                <option>Semi-Furnished</option>
+                <option>Unfurnished</option>
+            </select>
+        </div>
+
+        <!-- 9. Main Road -->
+        <div class="form-group">
+            <label>Main Road Access</label>
+            <select name="main_road" required>
+                <option value="">Select</option>
+                <option>Yes</option>
+                <option>No</option>
+            </select>
+        </div>
+
+        <!-- 10. Guest Room -->
+        <div class="form-group">
+            <label>Guest Room</label>
+            <select name="guest_room" required>
+                <option value="">Select</option>
+                <option>Yes</option>
+                <option>No</option>
+            </select>
+        </div>
+
+        <!-- 11. Basement -->
+        <div class="form-group">
+            <label>Basement</label>
+            <select name="basement" required>
+                <option value="">Select</option>
+                <option>Yes</option>
+                <option>No</option>
+            </select>
+        </div>
+
+        <!-- 12. Water Supply -->
+        <div class="form-group">
+            <label>Water Supply</label>
+            <select name="water_supply" required>
+                <option value="">Select Water Supply</option>
+                <option>Borewell</option>
+                <option>Both</option>
+                <option>Corporation</option>
+            </select>
+        </div>
+
+        <!-- 13. Air Conditioning -->
+        <div class="form-group">
+            <label>Air Conditioning</label>
+            <select name="air_conditioning" required>
+                <option value="">Select</option>
+                <option>Yes</option>
+                <option>No</option>
+            </select>
+        </div>
+
+        <!-- 14. Preferred Tenant -->
+        <div class="form-group">
+            <label>Preferred Tenant</label>
+            <select name="preferred_tenant" required>
+                <option value="">Select Tenant</option>
+                <option>Bachelor</option>
+                <option>Company</option>
+                <option>Family</option>
+            </select>
+        </div>
+
+        <!-- 15. Locality Rating -->
+        <div class="form-group">
+            <label>Locality Rating</label>
+            <input type="number" name="locality_rating"
+                   min="1" max="10" required
+                   placeholder="1 - 10">
+        </div>
+
+        <!-- Additional Location -->
+        <div class="form-group">
+            <label>Location Details (Optional)</label>
+            <input type="text" name="location"
+                   placeholder="Enter location">
+        </div>
+
+    </div>
+
+    <button type="submit" class="predict-button">
+        ✦ &nbsp; Predict House Price →
+    </button>
+
+</form>  
             </section>
 
             <!-- INFORMATION PANEL -->

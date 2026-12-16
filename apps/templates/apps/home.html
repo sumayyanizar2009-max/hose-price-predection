@@ -326,6 +326,52 @@
                 padding-bottom: 18px;
             }
         }
+
+            .profile-dropdown {
+                position: relative;
+                display: inline-block;
+}
+
+            .welcome {
+                background: #17243a;
+                color: #e6c36f;
+                border: 1px solid #344158;
+                padding: 15px 22px;
+                border-radius: 30px;
+                cursor: pointer;
+                font-size: 15px;
+}
+
+            .profile-menu {
+                display: none;
+                position: absolute;
+                right: 0;
+                top: 55px;
+                min-width: 200px;
+                background: #17243a;
+                border: 1px solid #344158;
+                border-radius: 12px;
+                overflow: hidden;
+                z-index: 1000;
+                box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+            .profile-menu.show {
+                display: block;
+}
+
+            .profile-menu a {
+                display: block;
+                padding: 13px 16px;
+                color: #ffffff;
+                text-decoration: none;
+                font-size: 14px;
+}
+
+            .profile-menu a:hover {
+                background: #263750;
+                color: #e6c36f;
+}
     </style>
 </head>
 
@@ -352,7 +398,6 @@
 
     </aside>
 
-
     <!-- MAIN -->
     <main class="main">
 
@@ -374,13 +419,10 @@
 
                 <h1>
                     Welcome Back,<br>
-                    <span>{{ request.user.username }}!</span>
+                    
                 </h1>
-
                 <p>
-                    Discover your home's true value with
-                    the power of Artificial Intelligence and
-                    Machine Learning.
+                    Ready to predict your house price today? Our advanced AI model is here to help you make informed decisions about your property investments. Get started now and discover the potential value of your home!
                 </p>
 
                 <a href="{% url 'predict' %}" class="gold-btn">

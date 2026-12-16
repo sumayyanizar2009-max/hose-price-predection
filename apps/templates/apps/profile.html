@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile - HomeValue</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0d1728;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .profile-card {
+            width: 350px;
+            padding: 35px;
+            background: #17243a;
+            border: 1px solid #344158;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            margin: auto;
+            border-radius: 50%;
+            background: #e6c36f;
+            color: #17243a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        h2 {
+            color: #e6c36f;
+        }
+
+        .details {
+            text-align: left;
+            margin-top: 25px;
+            line-height: 2;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 22px;
+            background: #e6c36f;
+            color: #17243a;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="profile-card">
+
+        <div class="avatar">
+            {{ request.user.username|first|upper }}
+        </div>
+
+        <h2>My Profile</h2>
+
+        <div class="details">
+            <p><strong>Username:</strong> {{ request.user.username }}</p>
+            <p><strong>Email:</strong> {{ request.user.email|default:"Not added" }}</p>
+            <p><strong>Date Joined:</strong> {{ request.user.date_joined|date:"d M Y" }}</p>
+        </div>
+
+        <a href="{% url 'settings' %}">Edit Profile</a>
+        <a href="{% url 'home' %}">Back to Home</a>
+
+    </div>
+
+</body>
+</html>

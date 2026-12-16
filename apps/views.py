@@ -1,4 +1,11 @@
+import pandas as pd
 import pickle
+# import secrets
+
+# from datetime import timedelta
+# from django.utils import timezone
+# from django.core.mail import send_mail
+# from django.contrib.auth.hashers import make_password, check_password
 from pathlib import Path
 
 from django.shortcuts import render, redirect, get_object_or_404
@@ -6,8 +13,10 @@ from django.contrib.auth.models import User
 from django.contrib.auth import login, logout, authenticate
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth import update_session_auth_hash
 
-from .models import HousePrediction, Feedback
+from .models import HousePrediction, Feedback, PasswordResetOTP
 
 
 MODEL_PATH = Path(__file__).resolve().parent.parent / "house_price_model.pkl"
@@ -94,67 +103,141 @@ def predict_view(request):
 
     if request.method == "POST":
         try:
+            # Numeric features
             area = float(request.POST.get("area", ""))
             bedrooms = int(request.POST.get("bedrooms", ""))
             bathrooms = int(request.POST.get("bathrooms", ""))
-            kitchen = int(request.POST.get("kitchen", "1"))
-            floors = int(request.POST.get("floors", "1"))
-            parking = int(request.POST.get("parking", "0"))
+            stories = int(request.POST.get("stories", ""))
+            parking = int(request.POST.get("parking", ""))
+            age = int(request.POST.get("age", ""))
+            locality_rating = int(request.POST.get("locality_rating", ""))
 
-            location = request.POST.get("location", "").strip()
-            house_type = request.POST.get("house_type", "")
+            # Categorical features
+            city = request.POST.get("city", "")
             furnishing = request.POST.get("furnishing", "")
+            main_road = request.POST.get("main_road", "")
+            guest_room = request.POST.get("guest_room", "")
+            basement = request.POST.get("basement", "")
+            water_supply = request.POST.get("water_supply", "")
+            air_conditioning = request.POST.get("air_conditioning", "")
+            preferred_tenant = request.POST.get("preferred_tenant", "")
 
+            # Existing extra fields
+            location = request.POST.get("location", "").strip()
             house_plan = request.FILES.get("house_plan")
 
-            if area <= 0 or bedrooms <= 0 or bathrooms <= 0:
-                raise ValueError("Enter positive area, bedrooms and bathrooms.")
+            # Validate numeric values
+            if not 401 <= area <= 5996:
+                raise ValueError("Area must be between 401 and 5996 sq.ft.")
 
-            if kitchen <= 0 or floors <= 0 or parking < 0:
-                raise ValueError("Enter valid kitchen, floor and parking values.")
+            if not 1 <= bedrooms <= 5:
+                raise ValueError("Bedrooms must be between 1 and 5.")
 
-            if not location:
-                raise ValueError("Please enter the location.")
+            if not 1 <= bathrooms <= 3:
+                raise ValueError("Bathrooms must be between 1 and 3.")
 
-            # Validate uploaded house plan
-            if house_plan:
-                allowed_extensions = [".jpg", ".jpeg", ".png", ".pdf"]
-                extension = Path(house_plan.name).suffix.lower()
+            if not 1 <= stories <= 3:
+                raise ValueError("Stories must be between 1 and 3.")
 
-                if extension not in allowed_extensions:
-                    raise ValueError("Upload only JPG, PNG or PDF files.")
+            if not 0 <= parking <= 2:
+                raise ValueError("Parking must be between 0 and 2.")
 
-                if house_plan.size > 5 * 1024 * 1024:
-                    raise ValueError("File size must be below 5 MB.")
+            if not 0 <= age <= 49:
+                raise ValueError("Age must be between 0 and 49.")
 
-            # Load machine learning model
+            if not 1 <= locality_rating <= 10:
+                raise ValueError("Locality rating must be between 1 and 10.")
+
+            # Validate categorical values
+            valid_values = {
+                "city": [
+                    "Bangalore", "Chennai", "Delhi", "Hyderabad",
+                    "Kolkata", "Mumbai", "Pune"
+                ],
+                "furnishing": [
+                    "Furnished", "Semi-Furnished", "Unfurnished"
+                ],
+                "main_road": ["Yes", "No"],
+                "guest_room": ["Yes", "No"],
+                "basement": ["Yes", "No"],
+                "water_supply": [
+                    "Borewell", "Both", "Corporation"
+                ],
+                "air_conditioning": ["Yes", "No"],
+                "preferred_tenant": [
+                    "Bachelor", "Company", "Family"
+                ]
+            }
+
+            submitted_values = {
+                "city": city,
+                "furnishing": furnishing,
+                "main_road": main_road,
+                "guest_room": guest_room,
+                "basement": basement,
+                "water_supply": water_supply,
+                "air_conditioning": air_conditioning,
+                "preferred_tenant": preferred_tenant
+            }
+
+            for field, value in submitted_values.items():
+                if value not in valid_values[field]:
+                    raise ValueError(f"Please select a valid {field.replace('_', ' ')}.")
+
+            # Load trained model
             with open(MODEL_PATH, "rb") as model_file:
                 model = pickle.load(model_file)
 
-            # Current model uses only 3 inputs
-            prediction = model.predict(
-                [[area, bedrooms, bathrooms]]
-            )[0]
+            # Prepare all 15 features
+            input_data = pd.DataFrame([{
+                "Area": area,
+                "Bedrooms": bedrooms,
+                "Bathrooms": bathrooms,
+                "Stories": stories,
+                "Parking": parking,
+                "Age": age,
+                "Locality Rating": locality_rating,
+                "City": city,
+                "Furnishing": furnishing,
+                "Main Road": main_road,
+                "Guest Room": guest_room,
+                "Basement": basement,
+                "Water Supply": water_supply,
+                "Air Conditioning": air_conditioning,
+                "Preferred Tenant": preferred_tenant
+            }])
 
+            # Predict price
+            prediction = model.predict(input_data)[0]
             predicted_price = round(float(prediction), 2)
 
-            # Save all details in database
+            # Save prediction in database
             HousePrediction.objects.create(
                 user=request.user,
                 area=area,
                 bedrooms=bedrooms,
                 bathrooms=bathrooms,
-                kitchen=kitchen,
-                floors=floors,
+                stories=stories,
                 parking=parking,
-                location=location,
-                house_type=house_type,
+                age=age,
+                locality_rating=locality_rating,
+                city=city,
                 furnishing=furnishing,
+                main_road=main_road,
+                guest_room=guest_room,
+                basement=basement,
+                water_supply=water_supply,
+                air_conditioning=air_conditioning,
+                preferred_tenant=preferred_tenant,
+                location=location,
                 house_plan=house_plan,
                 predicted_price=predicted_price
             )
 
-            messages.success(request, "Prediction completed successfully!")
+            messages.success(
+                request,
+                "Prediction completed successfully!"
+            )
 
         except (ValueError, TypeError) as error:
             messages.error(request, f"Invalid details: {error}")
@@ -170,7 +253,6 @@ def predict_view(request):
         "apps/predict.html",
         {"predicted_price": predicted_price}
     )
-
 
 @login_required
 def history_view(request):
@@ -240,3 +322,146 @@ def learn_more_view(request):
         messages.error(request, "Please fill in all fields.")
 
     return render(request, "apps/learn_more.html")
+
+@login_required
+def profile_view(request):
+    return render(request, "apps/profile.html")
+
+
+@login_required
+def settings_view(request):
+    if request.method == "POST":
+        username = request.POST.get("username", "").strip()
+        email = request.POST.get("email", "").strip()
+
+        if not username or not email:
+            messages.error(request, "Please fill in all fields.")
+
+        elif User.objects.filter(username=username).exclude(
+            pk=request.user.pk
+        ).exists():
+            messages.error(request, "Username already exists.")
+
+        elif User.objects.filter(email=email).exclude(
+            pk=request.user.pk
+        ).exists():
+            messages.error(request, "Email already registered.")
+
+        else:
+            request.user.username = username
+            request.user.email = email
+            request.user.save()
+
+            messages.success(request, "Profile updated successfully!")
+            return redirect("settings")
+
+    return render(request, "apps/settings.html")
+
+@login_required
+def password_change_view(request):
+    form = PasswordChangeForm(user=request.user)
+
+    if request.method == "POST":
+        form = PasswordChangeForm(
+            user=request.user,
+            data=request.POST
+        )
+
+        if form.is_valid():
+            user = form.save()
+            update_session_auth_hash(request, user)
+            messages.success(request, "Password changed successfully!")
+            return redirect("profile")
+
+    return render(
+        request,
+        "apps/password_change.html",
+        {"form": form}
+    )
+
+
+#     import secrets
+
+# from datetime import timedelta
+# from django.utils import timezone
+# from django.core.mail import send_mail
+# from django.contrib.auth.hashers import make_password, check_password
+
+# def password_reset_request_view(request):
+#     if request.method == "POST":
+#         email = request.POST.get("email", "").strip()
+
+#         user = User.objects.filter(email__iexact=email).first()
+
+#         if user:
+#             recent_otp = PasswordResetOTP.objects.filter(
+#                 user=user,
+#                 created_at__gte=timezone.now() - timedelta(seconds=60)
+#             ).exists()
+
+#             if not recent_otp:
+#                 otp = f"{secrets.randbelow(1000000):06d}"
+
+#                 PasswordResetOTP.objects.filter(user=user).delete()
+
+#                 PasswordResetOTP.objects.create(
+#                     user=user,
+#                     otp_hash=make_password(otp),
+#                     expires_at=timezone.now() + timedelta(minutes=5)
+#                 )
+
+#                 send_mail(
+#                     subject="HouseValue Password Reset OTP",
+#                     message=f"Your password reset OTP is {otp}. It expires in 5 minutes.",
+#                     from_email=None,
+#                     recipient_list=[user.email],
+#                     fail_silently=False,
+#                 )
+#         request.session["password_reset_email"] = email.lower()
+#         messages.success(
+#             request,
+#             "If this email is registered, an OTP will be sent."
+#         )
+#         return redirect("password_reset_verify")
+
+#     return render(request, "apps/password_reset_request.html")
+
+#     def password_reset_verify_view(request):
+#     email = request.session.get("password_reset_email")
+
+#     if not email:
+#         return redirect("password_reset_request")
+
+#     user = User.objects.filter(email__iexact=email).first()
+
+#     if request.method == "POST":
+#         otp = request.POST.get("otp", "").strip()
+
+#         if not user:
+#             messages.error(request, "Invalid or expired OTP.")
+#         else:
+#             otp_record = PasswordResetOTP.objects.filter(
+#                 user=user,
+#                 is_verified=False
+#             ).order_by("-created_at").first()
+
+#             if not otp_record or otp_record.expires_at <= timezone.now():
+#                 messages.error(request, "OTP expired. Please request a new one.")
+
+#             elif otp_record.attempts >= 5:
+#                 messages.error(request, "Too many attempts. Request a new OTP.")
+
+#             else:
+#                 otp_record.attempts += 1
+#                 otp_record.save()
+
+#                 if check_password(otp, otp_record.otp_hash):
+#                     otp_record.is_verified = True
+#                     otp_record.save()
+
+#                     request.session["password_reset_verified"] = True
+#                     return redirect("password_reset_new_password")
+#                 else:
+#                     messages.error(request, "Incorrect OTP.")
+
+#     return render(request, "apps/password_reset_verify.html")
