@@ -113,7 +113,8 @@ def predict_view(request):
             locality_rating = int(request.POST.get("locality_rating", ""))
 
             # Categorical features
-            city = request.POST.get("city", "")
+            state = request.POST.get("state", "").strip()
+            district = request.POST.get("district", "").strip()
             furnishing = request.POST.get("furnishing", "")
             main_road = request.POST.get("main_road", "")
             guest_room = request.POST.get("guest_room", "")
@@ -150,10 +151,7 @@ def predict_view(request):
 
             # Validate categorical values
             valid_values = {
-                "city": [
-                    "Bangalore", "Chennai", "Delhi", "Hyderabad",
-                    "Kolkata", "Mumbai", "Pune"
-                ],
+                
                 "furnishing": [
                     "Furnished", "Semi-Furnished", "Unfurnished"
                 ],
@@ -169,8 +167,13 @@ def predict_view(request):
                 ]
             }
 
+            if not state:
+             raise ValueError("Please select a state.")
+
+            if not district:
+             raise ValueError("Please select a district.")
+
             submitted_values = {
-                "city": city,
                 "furnishing": furnishing,
                 "main_road": main_road,
                 "guest_room": guest_room,
@@ -178,7 +181,7 @@ def predict_view(request):
                 "water_supply": water_supply,
                 "air_conditioning": air_conditioning,
                 "preferred_tenant": preferred_tenant
-            }
+}
 
             for field, value in submitted_values.items():
                 if value not in valid_values[field]:
@@ -197,7 +200,9 @@ def predict_view(request):
                 "Parking": parking,
                 "Age": age,
                 "Locality Rating": locality_rating,
-                "City": city,
+                "City": "Unknown",
+                "State": state,
+                "District": district,
                 "Furnishing": furnishing,
                 "Main Road": main_road,
                 "Guest Room": guest_room,
@@ -221,7 +226,8 @@ def predict_view(request):
                 parking=parking,
                 age=age,
                 locality_rating=locality_rating,
-                city=city,
+                state=state,
+                district=district,
                 furnishing=furnishing,
                 main_road=main_road,
                 guest_room=guest_room,

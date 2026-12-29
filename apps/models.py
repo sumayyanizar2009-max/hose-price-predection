@@ -18,7 +18,8 @@ class HousePrediction(models.Model):
     locality_rating = models.IntegerField(default=5)
 
     # Dataset categorical features
-    city = models.CharField(max_length=50, default="")
+    state = models.CharField(max_length=100, default="")
+    district = models.CharField(max_length=100, default="")
     furnishing = models.CharField(max_length=50, default="")
     main_road = models.CharField(max_length=3, default="No")
     guest_room = models.CharField(max_length=3, default="No")

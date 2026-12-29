@@ -18,7 +18,7 @@
         body {
             font-family: 'DM Sans', sans-serif;
             background: #080f1d;
-            color: white;
+            color: rgb(225, 219, 219);
             min-height: 100vh;
         }
 
@@ -402,10 +402,17 @@
     <main class="main">
 
         <div class="topbar">
-            <div class="welcome-user">
-                Welcome, {{ request.user.username }} &nbsp;⌄
-            </div>
-        </div>
+             <div class="profile-dropdown">
+    <button class="welcome" onclick="toggleProfileMenu()">
+        My Profile ▼
+    </button>
+
+    <div class="profile-menu" id="profileMenu">
+        <a href="{% url 'profile' %}">Profile</a>
+        <a href="{% url 'settings' %}">Settings</a>
+    </div>
+</div> 
+    </div>
 
 
         <!-- HERO -->
@@ -527,6 +534,12 @@
     </main>
 
 </div>
+
+<script>
+function toggleProfileMenu() {
+    document.getElementById("profileMenu").classList.toggle("show");
+}
+</script>
 
 </body>
 </html>

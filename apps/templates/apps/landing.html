@@ -10,41 +10,28 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+   <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
 
-        :root {
-            --background: #191a1e;
-            --text: #f6f5f1;
-            --muted: #a5a6ac;
-            --accent: #c9f27a;
-        }
+    :root {
+        --background: #000000;
+        --text: #ffffff;
+        --muted: #a5a6ac;
+        --accent: #c9f27a;
+    }
 
-        body {
-            font-family: 'DM Sans', sans-serif;
-            background: #33343a;
-            color: var(--text);
-            min-height: 100vh;
-            padding: 30px 5%;
-        }
-
-        a {
-            text-decoration: none;
-        }
-
-        .website {
-            max-width: 1450px;
-            margin: auto;
-            background: var(--background);
-            overflow: hidden;
-            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.25);
-        }
 
         /* NAVIGATION */
+
+        body {
+           background: #000000 !important;
+           color: #ffffff;
+           min-height: 100vh;
+}
 
         .navbar {
             min-height: 82px;
@@ -60,7 +47,7 @@
             font-family: 'Manrope', sans-serif;
             font-size: 25px;
             font-weight: 800;
-            color: white;
+            color: #ffffff;
             letter-spacing: -1px;
             white-space: nowrap;
         }
@@ -316,13 +303,13 @@
             justify-content: space-between;
             align-items: center;
             gap: 15px;
-            background: #151619;
+            background: #000000;
             color: #85868d;
             font-size: 11px;
         }
 
         footer a {
-            color: #b5b6bb;
+            color: #0c0c0d;
         }
 
         footer a:hover {
@@ -445,13 +432,15 @@
 
         <div class="nav-links">
 
-        <div class="nav-actions">
+         <div class="logo">
+        <span>⌂</span> HouseValue
+    </div>
 
-            <a href="{% url 'login' %}" class="login-btn">
-                Login
-            </a>
-
-        </div>
+    <div class="nav-actions">
+        <a href="{% url 'login' %}" class="login-btn">
+            Login 
+        </a>
+    </div>
 
     </nav>
 
@@ -478,7 +467,7 @@
                 </a>
 
                 <a href="{% url 'learn_more' %}" class="learn-link">
-                   Learn more →
+                   Learn more 
                 </a>
 
             </div>
